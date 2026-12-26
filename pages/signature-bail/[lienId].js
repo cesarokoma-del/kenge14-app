@@ -107,7 +107,7 @@ export default function SignatureBailPage() {
 
     setSigning(true)
     const signatureData = canvas.toDataURL('image/png')
-    const { error } = await signerContratCommeLocataire(contrat.id, signatureData)
+    const { error } = await signerContratCommeLocataire(lienId, signatureData)
     setSigning(false)
 
     if (error) {

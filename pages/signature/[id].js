@@ -63,7 +63,7 @@ export default function PageSignature() {
 
     // Sauvegarder
     const { error } = await sauvegarderSignature(
-      renouvellement.id,
+      id,
       nomSignataire,
       signatureData
     )

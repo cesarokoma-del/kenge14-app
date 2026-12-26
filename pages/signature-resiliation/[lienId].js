@@ -3,7 +3,6 @@ import { useRouter } from 'next/router'
 import {
   getContratParLienResiliation,
   signerResiliationCommeLocataire,
-  getSignatureBailleur
 } from '../../lib/supabase'
 
 export default function SignatureResiliationPage() {
@@ -38,7 +37,7 @@ export default function SignatureResiliationPage() {
       }
 
       // Charger la signature bailleur depuis les paramètres
-      const { signature } = await getSignatureBailleur()
+      const signature = data.signature_bailleur_param || null
       setSignatureBailleur(signature)
 
       setLoading(false)
@@ -111,7 +110,7 @@ export default function SignatureResiliationPage() {
 
     setSigning(true)
     const signatureData = canvas.toDataURL('image/png')
-    const { error } = await signerResiliationCommeLocataire(contrat.id, signatureData)
+    const { error } = await signerResiliationCommeLocataire(lienId, signatureData)
     setSigning(false)
 
     if (error) {

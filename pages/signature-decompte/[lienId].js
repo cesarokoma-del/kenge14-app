@@ -103,7 +103,7 @@ export default function SignatureDecomptePage() {
 
     setSigning(true)
     const signatureData = canvas.toDataURL('image/png')
-    const { error } = await signerDecompteCommeLocataire(contrat.id, signatureData)
+    const { error } = await signerDecompteCommeLocataire(lienId, signatureData)
     setSigning(false)
 
     if (error) {
