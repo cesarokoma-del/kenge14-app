@@ -4,6 +4,18 @@ import { jsPDF } from 'jspdf'
 import { getEspaceLocataire } from '../../lib/supabase'
 import { parseDateLocale, formatDateFR, formatDateFRLong } from '../../lib/dateUtils'
 
+const MOIS_LOYER = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
+  'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre']
+
+// "Août 2026" -> numero de mois comparable ; null si le texte est illisible
+function indexMoisLoyer(texte) {
+  const [nom, annee] = (texte || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/)
+  const mois = MOIS_LOYER.indexOf(nom)
+  const an = parseInt(annee, 10)
+  return mois >= 0 && an ? an * 12 + mois : null
+}
+
 export default function EspaceLocataire() {
   const router = useRouter()
   const { token } = router.query
@@ -46,7 +58,13 @@ export default function EspaceLocataire() {
     )
     
     const loyerAttendu = moisEcoules * (data.contrat.loyer || 0)
-    const totalPaye = data.paiementsTous.reduce((sum, p) => sum + parseFloat(p.montant || 0), 0)
+        // Ignorer les loyers des mois anterieurs au debut du contrat
+    const debutContrat = dateDebut.getFullYear() * 12 + dateDebut.getMonth()
+    const totalPaye = data.paiementsTous.reduce((sum, p) => {
+      const moisLoyer = indexMoisLoyer(p.mois_concerne)
+      if (moisLoyer !== null && moisLoyer < debutContrat) return sum
+      return sum + parseFloat(p.montant || 0)
+    }, 0)
     const solde = totalPaye - loyerAttendu
 
     return {
@@ -374,7 +392,7 @@ export default function EspaceLocataire() {
               <p className={`text-4xl font-bold ${
                 soldeInfo.ajour ? 'text-emerald-700' : 'text-red-700'
               }`}>
-                {soldeInfo.ajour ? '+' : ''}{soldeInfo.solde.toFixed(0)} USD
+                {soldeInfo.solde > 0 ? '+' : ''}{soldeInfo.solde.toFixed(0)} USD
               </p>
               <p className="text-sm text-gray-600 mt-1">
                 {soldeInfo.ajour ? 'À jour' : `Retard de ${Math.abs(soldeInfo.solde).toFixed(0)} USD`}
