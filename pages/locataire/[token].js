@@ -1,7 +1,8 @@
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import { jsPDF } from 'jspdf'
-import { getEspaceLocataire } from '../../lib/supabase'
+import { getEspaceLocataire, confirmerPaiement } from '../../lib/supabase'
+import { confirmationAttendue, dateConfirmation } from '../../lib/confirmation'
 import { parseDateLocale, formatDateFR, formatDateFRLong } from '../../lib/dateUtils'
 
 const MOIS_LOYER = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
@@ -43,6 +44,14 @@ export default function EspaceLocataire() {
     
     setData(data)
     setLoading(false)
+  }
+
+  async function confirmer(p) {
+    const montant = parseFloat(p.montant).toFixed(0)
+    if (!window.confirm(`Confirmez-vous avoir payé ${montant} USD pour ${p.mois_concerne || 'ce loyer'} ?`)) return
+    const { error } = await confirmerPaiement(token, p.id)
+    if (error) alert('Confirmation impossible. Réessayez ou contactez le bailleur.')
+    chargerEspace()
   }
 
   // Calcul du solde
@@ -482,6 +491,19 @@ export default function EspaceLocataire() {
                     <p className="text-xs text-gray-600 mt-1">
                       Payé le {formatDateFRLong(p.date_paiement)}
                     </p>
+                    {p.confirme_le && (
+                      <p className="text-xs text-emerald-700 font-medium mt-1">
+                        ✓ Confirmé le {dateConfirmation(p)}
+                      </p>
+                    )}
+                    {confirmationAttendue(p) && (
+                      <button
+                        onClick={() => confirmer(p)}
+                        className="mt-2 bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-sm font-semibold px-4 py-2 rounded-lg"
+                      >
+                        ✓ Je confirme ce paiement
+                      </button>
+                    )}
                   </div>
                   <button
                     onClick={() => genererRecuPDF(p)}

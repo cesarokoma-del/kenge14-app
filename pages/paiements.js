@@ -1,3 +1,4 @@
+import { confirmationAttendue, dateConfirmation } from '../lib/confirmation'
 import { useEffect, useState } from 'react'
 import Layout from '../components/Layout'
 import { supabase } from '../lib/supabase'
@@ -433,6 +434,7 @@ KENGE 14 - Gestion Locative`
                   <th className="text-right py-3 px-2">Montant</th>
                   <th className="text-left py-3 px-2">Méthode</th>
                   <th className="text-left py-3 px-2">Statut</th>
+                  <th className="text-left py-3 px-2">Locataire a confirmé</th>
                   <th className="text-right py-3 px-2">Actions</th>
                 </tr>
               </thead>
@@ -449,6 +451,13 @@ KENGE 14 - Gestion Locative`
                       <span className={`px-2 py-1 rounded text-xs ${p.statut === 'recu' ? 'bg-emerald-100 text-emerald-800' : p.statut === 'en_attente' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
                         {p.statut === 'recu' ? '✅' : p.statut === 'en_attente' ? '⏳' : '❌'} {p.statut?.replace('_', ' ')}
                       </span>
+                    </td>
+                    <td className="py-3 px-2 text-xs">
+                      {p.confirme_le
+                        ? <span className="text-emerald-700 font-medium">✓ {dateConfirmation(p)}</span>
+                        : confirmationAttendue(p)
+                          ? <span className="text-amber-700 font-medium">En attente</span>
+                          : <span className="text-gray-400">—</span>}
                     </td>
                     <td className="py-3 px-2 text-right">
                       <button onClick={() => handleEdit(p)} className="text-blue-600 hover:underline text-sm mr-2">✏️</button>
