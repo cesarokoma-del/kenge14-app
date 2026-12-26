@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { jsPDF } from 'jspdf'
 import { getEspaceLocataire, confirmerPaiement } from '../../lib/supabase'
 import { confirmationAttendue, dateConfirmation } from '../../lib/confirmation'
+import { memoriserEspace } from '../../lib/espaceMemorise'
+import GuideIcone from '../../components/GuideIcone'
 import { parseDateLocale, formatDateFR, formatDateFRLong } from '../../lib/dateUtils'
 
 const MOIS_LOYER = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
@@ -43,6 +45,7 @@ export default function EspaceLocataire() {
     }
     
     setData(data)
+    memoriserEspace(token)
     setLoading(false)
   }
 
@@ -453,6 +456,8 @@ export default function EspaceLocataire() {
             </div>
           </div>
         )}
+
+        <GuideIcone />
 
         {/* Section PAIEMENTS */}
         <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-200">

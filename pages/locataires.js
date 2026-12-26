@@ -1,3 +1,4 @@
+import { lienWhatsAppEspace } from '../lib/messageEspace'
 import { useEffect, useState } from 'react'
 import Layout from '../components/Layout'
 import { supabase, getProfilUtilisateur } from '../lib/supabase'
@@ -384,6 +385,16 @@ export default function Locataires() {
                       ))
                     )}
                   </div>
+                )}
+
+                {loc.statut === 'actif' && loc.telephone && loc.acces_token && loc.acces_actif && (
+                  <a
+                    href={lienWhatsAppEspace(loc)}
+                    target="_blank" rel="noopener noreferrer"
+                    className="block mt-4 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-semibold transition text-center"
+                  >
+                    Envoyer son espace par WhatsApp
+                  </a>
                 )}
 
                 <div className="flex gap-2 mt-4">

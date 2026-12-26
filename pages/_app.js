@@ -16,7 +16,7 @@ const ROUTES_PUBLIQUES = [
 ]
 
 function estRoutePublique(pathname) {
-  return ROUTES_PUBLIQUES.some(route => pathname.startsWith(route))
+  return ROUTES_PUBLIQUES.some(route => pathname === route || pathname.startsWith(route + '/'))
 }
 
 export default function App({ Component, pageProps }) {
